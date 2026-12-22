@@ -19,8 +19,8 @@
  * 		Use the "exit" option to exit and choose to save.
  * 		The exported Java files should be in the provided directory.
  * 
- * @author BrandonFGLX
- * @version 0.1
+ * @author brandonfglx
+ * @version 1.0.0
  */
 
 package net.froglux.swingInitializer;
