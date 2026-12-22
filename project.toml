@@ -9,7 +9,7 @@ tests = "tests"
 build = "build"
 
 [lang]
-main = "Main"
+main = "net.froglux.swingInitializer.Main"
 release = "25"
 output = "{build}/classes"
 exts = ["java"]
