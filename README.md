@@ -8,11 +8,11 @@
 
 ## Quick Start
  1. Head to [Releases](https://github.com/brandonfglx/swing-initializer/releases/latest) and download the archive that corresponds with your operating system and CPU architecture.
- 2. Extract the application from the archive (the file extension will depend on your operating system - i.e. `.app` for macOS, etc.)
+ 2. Extract the executable binary from the archive for your operating system
  3. (macOS only): Remove the quarantine from the app: `xattr -d com.apple.quarantine swing-initializer.app`
- 4. Launch the application
+ 4. Launch the application using the terminal: `./swing-initializer`
 
-Hooray, you have started `swing-initializer`! Feel free to mess around with the settings and see what different kinds of sounds (or even music) you can make!
+Hooray, you have started `swing-initializer`! Play around with whatever UI you would like to create.
 
 ## Building From Source
 `swing-initializer` utilizes a non-standard project manager, [`jpak`](https://github.com/brandonfglx/jpak). You must first install `jpak` before attempting to build and package `swing-initializer`.
