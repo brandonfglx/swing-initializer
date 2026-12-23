@@ -153,7 +153,6 @@ jobs:
   release:
     name: Publish Release
     needs: [prepare, build]
-    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
