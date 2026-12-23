@@ -47,17 +47,17 @@ jobs:
           - platform: macos
             os: macos-latest
             arch: aarch64
-            initializer_asset: swing-initializer-aarch64-apple-darwin.tar.gz
+            jpak_asset: jpak-aarch64-apple-darwin.tar.gz
             package_dir: swing-initializer
           - platform: linux
             os: ubuntu-latest
             arch: x86_64
-            initializer_asset: swing-initializer-x86_64-unknown-linux-gnu.tar.gz
+            jpak_asset: jpak-x86_64-unknown-linux-gnu.tar.gz
             package_dir: swing-initializer
           - platform: windows
             os: windows-latest
             arch: x86_64
-            initializer_asset: swing-initializer-x86_64-pc-windows-msvc.zip
+            jpak_asset: jpak-x86_64-pc-windows-msvc.zip
             package_dir: swing-initializer.exe
     steps:
       - uses: actions/checkout@v7
@@ -68,57 +68,57 @@ jobs:
         with:
           distribution: "graalvm"
           java-version: "25"
-      - name: Install swing-initializer (Unix)
+      - name: Install jpak (Unix)
         if: runner.os != 'Windows'
         shell: bash
         env:
-          INITIALIZER_ASSET: ${{ matrix.initializer_asset }}
+          JPAK_ASSET: ${{ matrix.jpak_asset }}
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/initializer"
-          base="https://github.com/brandonfglx/initializer/releases/latest/download"
-          curl -fsSL -o "$RUNNER_TEMP/$INITIALIZER_ASSET" "$base/$INITIALIZER_ASSET"
+          mkdir -p "$RUNNER_TEMP/jpak"
+          base="https://github.com/brandonfglx/jpak/releases/latest/download"
+          curl -fsSL -o "$RUNNER_TEMP/$JPAK_ASSET" "$base/$JPAK_ASSET"
           curl -fsSL -o "$RUNNER_TEMP/SHA256SUMS" "$base/SHA256SUMS"
-          expected="$(awk -v asset="$INITIALIZER_ASSET" '$2 == asset { print $1 }' "$RUNNER_TEMP/SHA256SUMS")"
+          expected="$(awk -v asset="$JPAK_ASSET" '$2 == asset { print $1 }' "$RUNNER_TEMP/SHA256SUMS")"
           if [ -z "$expected" ]; then
-            echo "::error::No checksum found for $INITIALIZER_ASSET"
+            echo "::error::No checksum found for $JPAK_ASSET"
             exit 1
           fi
           if [ "$RUNNER_OS" = "macOS" ]; then
-            actual="$(shasum -a 256 "$RUNNER_TEMP/$INITIALIZER_ASSET" | awk '{ print $1 }')"
+            actual="$(shasum -a 256 "$RUNNER_TEMP/$JPAK_ASSET" | awk '{ print $1 }')"
           else
-            actual="$(sha256sum "$RUNNER_TEMP/$INITIALIZER_ASSET" | awk '{ print $1 }')"
+            actual="$(sha256sum "$RUNNER_TEMP/$JPAK_ASSET" | awk '{ print $1 }')"
           fi
           if [ "$actual" != "$expected" ]; then
-            echo "::error::Checksum mismatch for $INITIALIZER_ASSET"
+            echo "::error::Checksum mismatch for $JPAK_ASSET"
             exit 1
           fi
-          tar -xzf "$RUNNER_TEMP/$INITIALIZER_ASSET" -C "$RUNNER_TEMP/initializer"
-          chmod +x "$RUNNER_TEMP/initializer/initializer"
-          echo "$RUNNER_TEMP/initializer" >> "$GITHUB_PATH"
-      - name: Install initializer (Windows)
+          tar -xzf "$RUNNER_TEMP/$JPAK_ASSET" -C "$RUNNER_TEMP/jpak"
+          chmod +x "$RUNNER_TEMP/jpak/jpak"
+          echo "$RUNNER_TEMP/jpak" >> "$GITHUB_PATH"
+      - name: Install jpak (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          INITIALIZER_ASSET: ${{ matrix.initializer_asset }}
+          JPAK_ASSET: ${{ matrix.jpak_asset }}
         run: |
           $ErrorActionPreference = "Stop"
-          $dir = Join-Path $env:RUNNER_TEMP "initializer"
+          $dir = Join-Path $env:RUNNER_TEMP "jpak"
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
-          $base = "https://github.com/brandonfglx/initializer/releases/latest/download"
-          $archive = Join-Path $env:RUNNER_TEMP $env:INITIALIZER_ASSET
+          $base = "https://github.com/brandonfglx/jpak/releases/latest/download"
+          $archive = Join-Path $env:RUNNER_TEMP $env:JPAK_ASSET
           $sums = Join-Path $env:RUNNER_TEMP "SHA256SUMS"
-          Invoke-WebRequest -Uri "$base/$env:INITIALIZER_ASSET" -OutFile $archive
+          Invoke-WebRequest -Uri "$base/$env:JPAK_ASSET" -OutFile $archive
           Invoke-WebRequest -Uri "$base/SHA256SUMS" -OutFile $sums
-          $expected = Get-Content $sums | Where-Object { $_ -match "\s+$([regex]::Escape($env:INITIALIZER_ASSET))$" } | ForEach-Object { ($_ -split "\s+")[0] }
-          if (-not $expected) { throw "No checksum found for $env:INITIALIZER_ASSET" }
+          $expected = Get-Content $sums | Where-Object { $_ -match "\s+$([regex]::Escape($env:JPAK_ASSET))$" } | ForEach-Object { ($_ -split "\s+")[0] }
+          if (-not $expected) { throw "No checksum found for $env:JPAK_ASSET" }
           $actual = (Get-Filehash -Algorithm SHA256 $archive).Hash.ToLowerInvariant()
-          if ($actual -ne $expected.ToLowerInvariant()) { throw "Checksum mismatch for $env:INITIALIZER_ASSET" }
+          if ($actual -ne $expected.ToLowerInvariant()) { throw "Checksum mismatch for $env:JPAK_ASSET" }
           Expand-Archive -Path $archive -DestinationPath $dir -Force
           Add-Content -Path $env:GITHUB_PATH -Value $dir
       - name: Package with jpak
         run: jpak pak --type native-image
-      - name: Archive app image (Unix)
+      - name: Archive executable (Unix)
         if: runner.os != 'Windows'
         shell: bash
         env:
@@ -129,9 +129,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          tar -czf "dist/swing-initializer-${VERSION}-${PLATFORM}-${ARCH}.tar.gz" -C build/package "$PACKAGE_DIR"
+          tar -czf "dist/swing-intializer-${VERSION}-${PLATFORM}-${ARCH}.tar.gz" -C build/package "$PACKAGE_DIR"
           ls -lh dist
-      - name: Archive app image (Windows)
+      - name: Archive executable (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
@@ -142,12 +142,12 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          $zip = "dist/swing-initializer-$($env:VERSION)-$($env:PLATFORM)-$($env:ARCH).zip"
+          $zip = "dist/swing-intializer-$($env:VERSION)-$($env:PLATFORM)-$($env:ARCH).zip"
           Compress-Archive -Path "build/package/$($env:PACKAGE_DIR)" -DestinationPath $zip
           Get-Item $zip | Format-List Name, Length
       - uses: actions/upload-artifact@v7
         with:
-          name: swing-initializer-${{ needs.prepare.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}
+          name: swing-intializer-${{ needs.prepare.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
   release:
