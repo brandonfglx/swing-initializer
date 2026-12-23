@@ -129,7 +129,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          tar -czf "dist/swing-intializer-${VERSION}-${PLATFORM}-${ARCH}.tar.gz" -C build/package "$PACKAGE_DIR"
+          tar -czf "dist/swing-initializer-${VERSION}-${PLATFORM}-${ARCH}.tar.gz" -C build/package "$PACKAGE_DIR"
           ls -lh dist
       - name: Archive executable (Windows)
         if: runner.os == 'Windows'
@@ -142,12 +142,12 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          $zip = "dist/swing-intializer-$($env:VERSION)-$($env:PLATFORM)-$($env:ARCH).zip"
+          $zip = "dist/swing-initializer-$($env:VERSION)-$($env:PLATFORM)-$($env:ARCH).zip"
           Compress-Archive -Path "build/package/$($env:PACKAGE_DIR)" -DestinationPath $zip
           Get-Item $zip | Format-List Name, Length
       - uses: actions/upload-artifact@v7
         with:
-          name: swing-intializer-${{ needs.prepare.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}
+          name: swing-initializer-${{ needs.prepare.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
   release:
