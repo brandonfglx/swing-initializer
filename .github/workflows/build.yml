@@ -116,8 +116,8 @@ jobs:
           if ($actual -ne $expected.ToLowerInvariant()) { throw "Checksum mismatch for $env:INITIALIZER_ASSET" }
           Expand-Archive -Path $archive -DestinationPath $dir -Force
           Add-Content -Path $env:GITHUB_PATH -Value $dir
-      - name: Package with initializer
-        run: initializer pak --type native-image
+      - name: Package with jpak
+        run: jpak pak --type native-image
       - name: Archive app image (Unix)
         if: runner.os != 'Windows'
         shell: bash
